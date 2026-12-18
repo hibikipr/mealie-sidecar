@@ -68,7 +68,8 @@ jobs:
           cache-from: type=gha
           cache-to: type=gha,mode=max
       - name: Attest
-        if: github.event_name != 'pull_request'
+        # GitHub only stores attestations for public user-owned repositories.
+        if: github.event_name != 'pull_request' && !github.event.repository.private
         uses: actions/attest@v4
         with:
           subject-name: ${{ env.IMAGE }}
