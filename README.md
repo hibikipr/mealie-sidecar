@@ -16,6 +16,24 @@ One small Alpine image (Python standard library only, `linux/amd64` and
 Built for, and used by, the meal-planning features of
 [ListNudge](https://listnudge.townsville.cc), but nothing here depends on it.
 
+## How it fits together
+
+```mermaid
+flowchart LR
+  client["App or script"] -->|"POST /generate-image"| imagegen
+  autotag -->|"add tags"| mealie[Mealie]
+  imagegen -->|"upload picture"| mealie
+  mealie -->|"AI provider"| nothink[ollama-nothink]
+  autotag --> nothink
+  imagegen --> nothink
+  nothink --> llm[("Ollama / LLM")]
+  imagegen --> flux[("FLUX on a Mac")]
+```
+
+Details: [Architecture](docs/ARCHITECTURE.md) · [autotag design](docs/design/autotag.md) ·
+[imagegen design](docs/design/imagegen.md) · [Decisions (ADRs)](docs/adr/) ·
+[Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
+
 ## Quick start
 
 You need Mealie running in Docker Compose and an LLM: Ollama on any machine,
