@@ -1,0 +1,47 @@
+name: Bug report
+description: Something in autotag, imagegen or ollama-nothink doesn't work
+labels: [bug]
+body:
+  - type: dropdown
+    id: service
+    attributes:
+      label: Which service?
+      options: [autotag, imagegen, ollama-nothink, mac / FLUX setup, other]
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: "`docker logs --tail 100 mealie-<service>`. Remove tokens and private hostnames first."
+      render: text
+  - type: input
+    id: sidecar
+    attributes:
+      label: mealie-sidecar version
+      placeholder: "0.1.0"
+    validations:
+      required: true
+  - type: input
+    id: mealie
+    attributes:
+      label: Mealie version
+      placeholder: "v3.33.0"
+    validations:
+      required: true
+  - type: input
+    id: llm
+    attributes:
+      label: LLM server and model
+      placeholder: "Ollama 0.13, gemma4:12b"
+  - type: input
+    id: arch
+    attributes:
+      label: Docker host and architecture
+      placeholder: "Unraid, amd64"
