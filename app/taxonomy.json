@@ -1,0 +1,93 @@
+{
+  "_comment": "The only categories and tags autotag.py may assign. Tags are written as '<prefix>: <value>'. Edit freely before the first real run; after that, renaming means retagging in Mealie. 'time' groups are filled from the recipe's total time when Mealie has one; the model only guesses when it doesn't.",
+  "marker_tag": "auto-tagged",
+  "tools": {
+    "_comment": "Tool name -> words (English or Spanish) that make it a candidate. Only candidates the recipe text actually mentions are offered to the model, which then keeps the ones the cook really uses. Tools are added to the recipe, never removed.",
+    "max": 6,
+    "values": {
+      "Oven": ["oven", "horno", "bake", "hornea"],
+      "Stand mixer": ["stand mixer", "batidora de pie", "kitchenaid"],
+      "Hand mixer": ["hand mixer", "electric mixer", "batidora de mano", "batidora eléctrica"],
+      "Blender": ["blender", "licuadora", "batidora de vaso"],
+      "Food processor": ["food processor", "procesadora", "procesador de alimentos"],
+      "Immersion blender": ["immersion blender", "stick blender", "batidora de inmersión", "minipimer"],
+      "Air fryer": ["air fryer", "freidora de aire"],
+      "Slow cooker": ["slow cooker", "crock-pot", "crockpot", "olla de cocción lenta"],
+      "Pressure cooker": ["pressure cooker", "instant pot", "olla a presión", "olla exprés"],
+      "Rice cooker": ["rice cooker", "arrocera", "olla de arroz"],
+      "Dutch oven": ["dutch oven", "cocotte", "olla de hierro"],
+      "Cast iron skillet": ["cast iron", "cast-iron", "hierro fundido"],
+      "Grill": ["grill", "barbecue", "bbq", "parrilla", "asador"],
+      "Baking sheet": ["baking sheet", "sheet pan", "baking tray", "bandeja de horno", "bandeja para hornear"],
+      "Baking pan": ["baking pan", "baking dish", "cake pan", "loaf pan", "springform", "round pan", "square pan", "inch round", "inch square", "inch pan", "inch cake", "inch springform", "inch tart", "9x13", "8x8", "9x9", "10x15", "cm round", "cm de diámetro", "molde", "refractario"],
+      "Muffin tin": ["muffin tin", "muffin pan", "cupcake pan", "molde para muffins"],
+      "Wire rack": ["wire rack", "cooling rack", "rejilla"],
+      "Rolling pin": ["rolling pin", "rodillo"],
+      "Whisk": ["whisk", "batidor de globo", "varillas"],
+      "Colander": ["colander", "strainer", "sieve", "colador", "escurridor"],
+      "Skillet": ["skillet", "frying pan", "sartén", "sarten"],
+      "Saucepan": ["saucepan", "cacerola", "olla pequeña"],
+      "Stock pot": ["stockpot", "stock pot", "large pot", "olla grande"],
+      "Wok": ["wok"],
+      "Thermometer": ["thermometer", "termómetro", "termometro"],
+      "Mandoline": ["mandoline", "mandolina"],
+      "Grater": ["grater", "rallador"],
+      "Spiralizer": ["spiralizer"],
+      "Tortilla press": ["tortilla press", "prensa de tortillas", "tortillera"],
+      "Mortar and pestle": ["mortar", "mortero", "molcajete"],
+      "Smoker": ["smoker", "ahumador"],
+      "Waffle iron": ["waffle iron", "waffle maker", "wafflera"],
+      "Ice cream maker": ["ice cream maker", "heladera", "máquina de helados"]
+    }
+  },
+  "category": {
+    "min": 1,
+    "max": 1,
+    "values": ["Breakfast", "Main", "Side", "Soup & Stew", "Salad", "Dessert", "Snack", "Baking & Bread", "Sauce & Condiment", "Drink"]
+  },
+  "tag_groups": [
+    {
+      "prefix": "Protein",
+      "min": 1,
+      "max": 2,
+      "hint": "Main protein(s). 'None' only when there is no meaningful protein (e.g. plain salad, dessert, drink).",
+      "values": ["Chicken", "Beef", "Pork", "Fish", "Seafood", "Lamb", "Turkey", "Eggs", "Beans & Legumes", "Tofu", "None"]
+    },
+    {
+      "prefix": "Cuisine",
+      "min": 1,
+      "max": 1,
+      "hint": "Culinary tradition of the dish, judged from its ingredients and technique. The language of the recipe, or Spanish words in the ingredient list or title, say nothing about the cuisine: a Spanish-language recipe can be American, Mexican, Italian, etc. Latin American and Spanish only for dishes that really belong to those traditions (e.g. arroz con pollo, flan, empanadas). A standard international dish takes the cuisine it comes from: carrot cake with pineapple, coconut or walnuts, brownies, pancakes and cookies are American. Use Other only when no listed cuisine fits.",
+      "values": ["Spanish", "Mexican", "Latin American", "Italian", "French", "Mediterranean", "Middle Eastern", "Indian", "Chinese", "Japanese", "Thai", "Korean", "American", "Other"]
+    },
+    {
+      "prefix": "Time",
+      "min": 1,
+      "max": 1,
+      "hint": "Total active plus passive time.",
+      "values": ["Quick", "Weeknight", "Project"],
+      "from_total_minutes": [[30, "Quick"], [60, "Weeknight"], [null, "Project"]]
+    },
+    {
+      "prefix": "Diet",
+      "min": 0,
+      "max": 6,
+      "hint": "Only when true for the recipe exactly as written. Vegetarian excludes meat and fish; Vegan also excludes eggs, dairy and honey. Low-carb: clearly lighter on carbs than usual (no rice, pasta, bread or potatoes as a main component). Keto: very low carb, roughly 20 g net carbs or less per serving, so no sugar, honey, flour, grains, rice, pasta, bread, potatoes, beans or most fruit; fat-forward (meat, fish, eggs, cheese, cream, avocado, nuts, low-starch vegetables). Sugar-free sweeteners and almond or coconut flour are fine. Keto is always also Low-carb.",
+      "values": ["Vegetarian", "Vegan", "Gluten-free", "Dairy-free", "Low-carb", "Keto"]
+    },
+    {
+      "prefix": "Method",
+      "min": 0,
+      "max": 3,
+      "hint": "Only when the instructions clearly use it. Oven-baked: the dish is baked or roasted in the oven (cakes, breads, casseroles). One-pot: everything cooks in a single pot or pan on the stove. No-cook: nothing is cooked or baked at all. If none fits, leave it empty.",
+      "values": ["Oven-baked", "One-pot", "Sheet-pan", "Slow cooker", "Pressure cooker", "Air fryer", "Grill", "No-cook"]
+    },
+    {
+      "prefix": "Plan",
+      "min": 0,
+      "max": 3,
+      "hint": "Freezer-friendly: freezes and reheats well. Meal prep: keeps 3+ days in the fridge. Kid-friendly: mild, familiar flavours.",
+      "values": ["Freezer-friendly", "Meal prep", "Kid-friendly"]
+    }
+  ]
+}

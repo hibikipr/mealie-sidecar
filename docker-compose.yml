@@ -1,0 +1,82 @@
+# mealie-sidecar: everything around Mealie that isn't Mealie.
+#
+#   ollama-nothink  OpenAI-compatible pass-through to Ollama that turns model
+#                   "thinking" off. Point Mealie's AI provider and the other
+#                   two services at http://ollama-nothink:8080/v1.
+#   autotag         Every hour: gives untagged recipes a category and tags from
+#                   a fixed list (app/taxonomy.json, or your own).
+#   imagegen        Optional recipe pictures: an HTTP API plus a fill job for
+#                   recipes with no picture. Needs an image server (FLUX on a
+#                   Mac, see mac/README.md); off when FLUX_URL is empty.
+#
+# It joins Mealie's compose network so the name `mealie` resolves. Start Mealie
+# first. Settings go in .env (copy .env.example).
+
+x-sidecar: &sidecar
+  image: ghcr.io/hibikipr/mealie-sidecar:${SIDECAR_VERSION:-latest}
+  restart: unless-stopped
+  networks: [mealie]
+  security_opt: [no-new-privileges:true]
+  read_only: true
+  deploy:
+    resources:
+      limits:
+        memory: 64M
+  logging:
+    driver: json-file
+    options:
+      max-size: 10m
+      max-file: "3"
+
+networks:
+  mealie:
+    external: true
+    name: ${MEALIE_NETWORK:-mealie_default}
+
+services:
+  ollama-nothink:
+    <<: *sidecar
+    container_name: mealie-ollama-nothink
+    command: ["python", "-u", "/app/ollama_nothink.py"]
+    extra_hosts: ["host.docker.internal:host-gateway"]
+    environment:
+      - UPSTREAM=${OLLAMA_URL:-http://host.docker.internal:11434}
+
+  autotag:
+    <<: *sidecar
+    container_name: mealie-autotag
+    command: ["python", "-u", "/app/autotag.py"]
+    depends_on: [ollama-nothink]
+    environment:
+      - TZ=${TZ:-UTC}
+      - MEALIE_URL=${MEALIE_URL:-http://mealie:9000}
+      - MEALIE_TOKEN=${MEALIE_TOKEN:?set MEALIE_TOKEN in .env}
+      - LLM_URL=${LLM_URL:-http://ollama-nothink:8080/v1}
+      - LLM_API_KEY=${LLM_API_KEY:-ollama}
+      - LLM_MODEL=${LLM_MODEL:?set LLM_MODEL in .env}
+      - DRY_RUN=${AUTOTAG_DRY_RUN:-true}
+      - INTERVAL_MINUTES=${AUTOTAG_INTERVAL_MINUTES:-60}
+      - MAX_PER_RUN=${AUTOTAG_MAX_PER_RUN:-25}
+    # Your own tag list: put it next to this file and uncomment.
+    # volumes: ["./taxonomy.json:/app/taxonomy.json:ro"]
+
+  imagegen:
+    <<: *sidecar
+    container_name: mealie-imagegen
+    command: ["python", "-u", "/app/imagegen.py"]
+    depends_on: [ollama-nothink]
+    ports: ["${IMAGEGEN_PORT:-9926}:8090"]
+    environment:
+      - TZ=${TZ:-UTC}
+      - MEALIE_URL=${MEALIE_URL:-http://mealie:9000}
+      # Uploads pictures, so this token's user must be able to edit recipes.
+      - MEALIE_TOKEN=${MEALIE_TOKEN:?set MEALIE_TOKEN in .env}
+      # Empty = pictures off (/health says "disabled").
+      - FLUX_URL=${FLUX_URL:-}
+      - FLUX_MODEL=${FLUX_MODEL:-flux-schnell}
+      - FLUX_STEPS=${FLUX_STEPS:-4}
+      - FILL_INTERVAL_MINUTES=${FILL_INTERVAL_MINUTES:-30}
+      - FILL_MAX_PER_RUN=${FILL_MAX_PER_RUN:-10}
+      - LLM_URL=${LLM_URL:-http://ollama-nothink:8080/v1}
+      - LLM_API_KEY=${LLM_API_KEY:-ollama}
+      - LLM_MODEL=${LLM_MODEL:?set LLM_MODEL in .env}

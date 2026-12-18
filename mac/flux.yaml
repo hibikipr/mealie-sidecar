@@ -1,0 +1,34 @@
+# mlx-openai-server config for recipe pictures, on whichever Mac hosts them.
+# https://github.com/cubist38/mlx-openai-server
+#
+# Optional: with no Mac set up (FLUX_URL empty), picture generation is off.
+#
+# FLUX.1-schnell at 4-bit. It loads on
+# the first request and unloads after 60 s idle, so the Mac gets its memory
+# back between pictures (peak ~19 GB while drawing, ~18 s per picture on the
+# M5 Max). FLUX.2 klein 4B is half the memory and twice as fast but got 2 of 4
+# test dishes wrong in our comparison, so it is only the commented fallback
+# for a Mac with less memory.
+server:
+  host: "0.0.0.0"
+  port: 8000
+  log_level: INFO
+
+models:
+  - model_path: black-forest-labs/FLUX.1-schnell
+    model_type: image-generation
+    served_model_name: flux-schnell
+    config_name: flux-schnell
+    quantize: 4
+    on_demand: true
+    on_demand_idle_timeout: 60
+    queue_size: 4
+
+#  - model_path: black-forest-labs/FLUX.2-klein-4B
+#    model_type: image-generation
+#    served_model_name: flux2-klein-4b
+#    config_name: flux2-klein-4b
+#    quantize: 4
+#    on_demand: true
+#    on_demand_idle_timeout: 60
+#    queue_size: 4
