@@ -43,6 +43,7 @@ Stdlib only. Env:
   MEALIE_URL (default http://mealie:9000), MEALIE_TOKEN (required),
   FLUX_URL (e.g. http://192.168.1.50:8000, empty = off), FLUX_MODEL (default flux-schnell),
   FLUX_STEPS (default 4), FLUX_GUIDANCE (default 1.0), FLUX_TIMEOUT (default 300),
+  FLUX_API_KEY (optional Bearer key for the image server),
   LLM_URL (default http://ollama-nothink:8080/v1), LLM_MODEL (required),
   PORT (default 8090), MAX_QUEUE (default 20),
   FILL_INTERVAL_MINUTES (default 0 = off), FILL_MAX_PER_RUN (default 10).
@@ -72,6 +73,8 @@ FLUX_MODEL = os.environ.get("FLUX_MODEL", "flux-schnell")
 FLUX_STEPS = int(os.environ.get("FLUX_STEPS", "4"))
 FLUX_GUIDANCE = float(os.environ.get("FLUX_GUIDANCE", "1.0"))
 FLUX_TIMEOUT = int(os.environ.get("FLUX_TIMEOUT", "300"))
+FLUX_API_KEY = os.environ.get("FLUX_API_KEY", "")
+FLUX_HEADERS = {"Authorization": f"Bearer {FLUX_API_KEY}"} if FLUX_API_KEY else {}
 LLM_URL = os.environ.get("LLM_URL", "http://ollama-nothink:8080/v1").rstrip("/")
 LLM_MODEL = os.environ.get("LLM_MODEL", "")
 LLM_API_KEY = os.environ.get("LLM_API_KEY", "ollama")
@@ -148,7 +151,7 @@ def flux_up():
     if not FLUX_URL:
         return False
     try:
-        request("GET", FLUX_URL + "/v1/models", timeout=3)
+        request("GET", FLUX_URL + "/v1/models", headers=FLUX_HEADERS, timeout=3)
         return True
     except (urllib.error.URLError, OSError, ValueError):
         return False
@@ -208,7 +211,7 @@ def generate(prompt):
                       {"model": FLUX_MODEL, "prompt": prompt, "size": "1024x1024", "steps": FLUX_STEPS,
                        "guidance_scale": FLUX_GUIDANCE,
                        "seed": random.randint(1, 2**31 - 1), "response_format": "b64_json"},
-                      timeout=FLUX_TIMEOUT)
+                      FLUX_HEADERS, timeout=FLUX_TIMEOUT)
         return base64.b64decode(res["data"][0]["b64_json"])
     except urllib.error.HTTPError as e:
         raise HTTPFail(502, f"FLUX answered {e.code}: {e.read()[:200]!r}")
