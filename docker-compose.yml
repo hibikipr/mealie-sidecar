@@ -73,6 +73,7 @@ services:
       - MEALIE_TOKEN=${MEALIE_TOKEN:?set MEALIE_TOKEN in .env}
       # Empty = pictures off (/health says "disabled").
       - FLUX_URL=${FLUX_URL:-}
+      - FLUX_API_KEY=${FLUX_API_KEY:-}
       - FLUX_MODEL=${FLUX_MODEL:-flux-schnell}
       - FLUX_STEPS=${FLUX_STEPS:-4}
       - FILL_INTERVAL_MINUTES=${FILL_INTERVAL_MINUTES:-30}

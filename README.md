@@ -16,6 +16,32 @@ One small Alpine image (Python standard library only, `linux/amd64` and
 Built for, and used by, the meal-planning features of
 [ListNudge](https://listnudge.townsville.cc), but nothing here depends on it.
 
+## How it fits together
+
+```mermaid
+flowchart LR
+  client["App or script"] -->|"POST /generate-image"| imagegen
+  autotag -->|"add tags"| mealie[Mealie]
+  imagegen -->|"upload picture"| mealie
+  mealie -->|"AI provider"| nothink[ollama-nothink]
+  autotag --> nothink
+  imagegen --> nothink
+  nothink --> llm[("Ollama / LLM")]
+  imagegen --> flux[("FLUX on a Mac")]
+```
+
+**Where things run:** the sidecar is light and needs no GPU, so it runs on
+the same Docker host as Mealie. The LLM can be Ollama on any machine or a
+hosted API. The picture model runs on **a separate machine with a GPU**. The
+reference setup is FLUX on an Apple Silicon laptop, which only gets pictures
+made while it's awake on the home network. See
+[Configuration](docs/CONFIGURATION.md) for topologies, firewall notes and
+every variable.
+
+Details: [Configuration](docs/CONFIGURATION.md) · [Architecture](docs/ARCHITECTURE.md) · [autotag design](docs/design/autotag.md) ·
+[imagegen design](docs/design/imagegen.md) · [Decisions (ADRs)](docs/adr/) ·
+[Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
+
 ## Quick start
 
 You need Mealie running in Docker Compose and an LLM: Ollama on any machine,
@@ -76,10 +102,13 @@ docker logs -f mealie-autotag
 
 ## imagegen (optional pictures)
 
-FLUX needs a GPU and Docker on macOS has no Metal, so the picture model runs
-natively on a Mac with [mlx-openai-server](https://github.com/cubist38/mlx-openai-server):
-setup in [`mac/README.md`](mac/README.md). Then set `FLUX_URL` to
-`http://<Mac IP>:8000`. With `FLUX_URL` empty, pictures are off.
+`imagegen` doesn't run the image model itself. FLUX needs a GPU, and Docker on
+macOS has no Metal, so the model runs natively on a separate machine.
+The tested setup is a Mac with [mlx-openai-server](https://github.com/cubist38/mlx-openai-server)
+([`mac/README.md`](mac/README.md)). Any server with the OpenAI
+`/v1/images/generations` API should work too ([compatibility](docs/CONFIGURATION.md#image-server-compatibility)).
+Set `FLUX_URL` to `http://<that machine's IP>:8000` and make sure the Docker
+host can reach it. With `FLUX_URL` empty, pictures are off.
 
 For each picture `imagegen` checks the caller's Mealie token, has the LLM write
 one sentence describing the plated dish, asks the Mac for a 1024×1024 image,
@@ -116,8 +145,9 @@ unchanged. Upstream: `OLLAMA_URL`.
 
 ## Configuration
 
-Everything is in [`.env.example`](.env.example). Required: `MEALIE_TOKEN`,
-`LLM_MODEL`.
+Everything is in [`.env.example`](.env.example); the full reference, with
+defaults and example topologies, is [docs/CONFIGURATION.md](docs/CONFIGURATION.md).
+Required: `MEALIE_TOKEN`, `LLM_MODEL`.
 
 ## Building it yourself
 
